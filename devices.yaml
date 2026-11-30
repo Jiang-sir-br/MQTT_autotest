@@ -1,0 +1,174 @@
+# ==========================================================
+# 设备清单（多厂商 / 多芯片 / 多协议）
+# ----------------------------------------------------------
+# 字段说明：
+#   id           用例中显示的唯一标识（自定义，英文数字下划线）
+#   vendor       厂商：云卡/达诺/启瑞/拓昌/黑石/几米/大塔
+#   chip         芯片/协议族：中兴微 / ASR / 展锐 / 云卡(拓昌云卡专用)
+#   protocol     指令协议：zte（中兴微单层 JSON）/ unisoc（展锐·ASR cmds 数组）
+#                留空则按 chip 自动推断
+#   topic_group  Topic 族：dl_yc / tc_yc / hs / hs_yc / dt / tc，留空则按 vendor+chip 自动推断
+#   identity_type Topic 中的 # 用什么填：SN / IMEI，留空则按 topic_group 自动推断
+#   sn / imei    设备标识，按 identity_type 填对应值
+#   enabled      是否纳入本轮测试（false 的设备不会被收集）
+#   ack_enabled  该厂商是否有回执 Topic（拓昌云卡可设 false）
+#   lenient_type  兼容开关：固件把 us/ds/speed_limit_*/card*_flow 发成 int 时设 true
+#   allow_missing 兼容开关：固件少报部分字段时设 true（缺失只告警、不判失败）
+#   flow_mode    流量上报方式（流量监测判定依据，对所有厂家通用）：
+#                 absolute = 累计上报（设备直接给当日/当月累计值；工具判「递增/不减少」+ 日/月≤3000GB，
+#                            过24点日清零、次月月清零由设备自身完成）
+#                 delta    = 差值上报（设备给每分钟增量KB；工具累加，跨日0点/跨月1号清零）
+#                 不填则默认 delta。注意：这是「按设备」配置，与厂商名无关——
+#                 任何厂家只要确认是累计上报，就配 absolute。
+#   *_timeout    覆盖全局超时(s)
+#   wifi_id_source  恢复出厂验证用：默认 WiFi 名 Boorgeel-XXXXXX 的 XXXXXX 来源。
+#                 sn（默认）= 取 SN 后 6 位；macaddress = 取设备上报字段 macaddress 后 6 位
+#                 （部分设备以 wifimac 后 6 位命名，该 mac 即上报里的 macaddress 字段）
+# ==========================================================
+devices:
+
+  # ---------------- 云卡设备 ----------------
+  # ---- 当前待测：达诺 030E / 中兴微 / SN 寻址 ----
+  - id: danuo_030e_001
+    vendor: 达诺
+    chip: 中兴微
+    sn: "910260703003768"
+    imei: ""
+    enabled: true
+    report_timeout: 120      # 上报间隔 60s，留足余量
+    ack_timeout: 40
+    # 兼容开关：实测中兴微固件 us/ds/speed_limit_*/card*_flow 发的是 int，
+    # 且 tem / network_status / connected_info / max_connection / network_mode / card3_4 流量未上报。
+    # 严格按协议规范校验时把这两项改成 false。
+    lenient_type: true
+    allow_missing: true
+    # 达诺云卡方案：card*_daily_flow / card*_monthly_flow 上报的是「本分钟增量(KB)」，
+    # 由调试工具累加，跨日 0:00 / 跨月 1 号 0:00 清零。
+    flow_mode: delta
+    tags: [云卡, 中兴微, 030E, 生产]
+
+  - id: yunka_zte_001
+    vendor: 云卡
+    chip: 中兴微
+    sn: "SN1234567890"
+    imei: "867293051234567"
+    enabled: false           # 占位样例，暂时停用
+    tags: [云卡, 中兴微, 主力]
+
+  # ---- 测试环境待测：达诺 030E / SN 通道 dl/sn ----
+  - id: danuo_030e_test
+    vendor: 达诺
+    chip: 中兴微
+    topic_group: dl_sn          # 测试环境走 dl/sn/device/... 前缀
+    sn: "910260703002024"
+    imei: ""
+    enabled: true
+    report_timeout: 120
+    ack_timeout: 40
+    lenient_type: true
+    allow_missing: true
+    # 达诺云卡方案：card*_daily_flow / card*_monthly_flow 上报的是「本分钟增量(KB)」，
+    # 由调试工具累加，跨日 0:00 / 跨月 1 号 0:00 清零。
+    flow_mode: delta
+    tags: [云卡, 中兴微, 030E, 测试环境, dl_sn]
+
+  # ---- 真实在线设备（生产环境探测用，仅只读订阅）----
+  - id: prod_probe_001
+    vendor: 达诺
+    chip: 中兴微
+    sn: "910260703000587"
+    enabled: false
+    report_timeout: 120
+    ack_timeout: 40
+    lenient_type: true
+    allow_missing: true
+    tags: [云卡, 中兴微, 生产, 只读探测]
+
+  - id: danuo_zte_001
+    vendor: 达诺
+    chip: 中兴微
+    sn: "DN20240001"
+    imei: "867293050000001"
+    enabled: false
+    tags: [云卡, 中兴微]
+
+  - id: qirui_zte_001
+    vendor: 启瑞
+    chip: 中兴微
+    sn: "QR20240001"
+    imei: "867293050000002"
+    enabled: false
+    # 启瑞设备：card*_daily_flow / card*_monthly_flow 为「累计上报」，
+    # 工具按 absolute 模式直接比对累计值（跨日 0:00 / 跨月 1 号由设备清零）。
+    flow_mode: absolute
+    tags: [云卡, 中兴微]
+
+  # 拓昌云卡：无明确回执 Topic，ack_enabled 设 false
+  - id: tuochang_yunka_001
+    vendor: 拓昌
+    chip: 云卡
+    sn: "TCY20240001"
+    imei: "867293050000003"
+    enabled: false
+    ack_enabled: false
+    tags: [拓昌云卡]
+
+  # ---------------- 非云卡设备 ----------------
+  # 黑石（几米）ASR：topic 以 / 开头，# 用 IMEI
+  - id: heishi_asr_001
+    vendor: 黑石
+    chip: ASR
+    imei: "867293051111111"
+    sn: "HS20240001"
+    enabled: false
+    tags: [非云卡, ASR]
+
+  - id: jimi_asr_001
+    vendor: 几米
+    chip: ASR
+    imei: "867293052222222"
+    sn: "JM20240001"
+    enabled: false
+    tags: [非云卡, ASR]
+
+  # 几米云卡：topic /hs/yc/device/out|result|in/#，# 用 SN，指令走展锐/ASR(unisoc)
+  - id: jimi_yunka_001
+    vendor: 几米
+    chip: 云卡
+    sn: "JM20240001"
+    imei: ""
+    enabled: false
+    tags: [云卡, 几米, ASR指令]
+
+  # 大塔：dt/device/...，# 用 IMEI
+  - id: data_CPE
+    vendor: 大塔
+    chip: ASR
+    imei: "864742055020640"
+    sn: "DT00025408000092"
+    enabled: false
+    tags: [非云卡, 展锐]
+
+  # 达诺 ASR：同样走 dt/device/...，# 用 IMEI
+  - id: danuo_asr_001
+    vendor: 达诺
+    chip: ASR
+    imei: "867293054444444"
+    sn: "DNA20240001"
+    enabled: false
+    tags: [非云卡, ASR]
+
+  # 拓昌 展锐：/tc/device/...，# 用 SN
+  - id: tuochang_unisoc_001
+    vendor: 拓昌
+    chip: 展锐
+    sn: "TCU20240001"
+    imei: "867293055555555"
+    enabled: false
+    tags: [非云卡, 展锐]
+
+# ---------------- 可选：按厂商覆盖默认超时 ----------------
+# vendor_defaults:
+#   云卡:
+#     report_timeout: 120
+#     ack_timeout: 40
