@@ -1,0 +1,9 @@
+# ---- 运行时依赖 ----
+# paho-mqtt 2.x / 1.x 均兼容（代码内做了回调 API 版本自适应）
+paho-mqtt>=2.0.0
+PyYAML>=6.0
+
+# ---- 测试框架 ----
+pytest>=7.4.0
+pytest-html>=3.2.0          # HTML 报告（依赖 pytest-metadata，会自动安装）
+pytest-timeout>=2.2.0       # 单用例超时保护

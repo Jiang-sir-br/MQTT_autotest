@@ -1,0 +1,45 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+
+# ===== 测试与缓存 =====
+.pytest_cache/
+.pytmp/
+pytest-of-bj/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== 运行产物（大文件，不入库）=====
+logs/
+reports/
+
+# ===== WorkBuddy 项目本地数据 =====
+.workbuddy/
+
+# ===== 敏感配置 =====
+# 生产环境 broker 账号密码已脱敏，见 config/env.yaml 内的占位符说明
+# 如需本地真实密码，自行填写，切勿提交真实密钥
+
+# ===== 其他 =====
+pnpm-lock.yaml
+.DS_Store
+Thumbs.db
