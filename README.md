@@ -12,7 +12,7 @@
 | 模块 | 职责 |
 |---|---|
 | `core/config_loader.py` | 解析 `config/env.yaml`（环境）与 `config/devices.yaml`（设备清单），按厂商/芯片自动推断 `protocol`、`topic_group`、`identity_type` |
-| `core/topic_builder.py` | Topic 映射表 + 构建器。输入「厂商/芯片 + SN/IMEI」，输出 上报/回执/下发 三个 Topic 与对应 QOS |
+| `core/topic_builder.py` | Topic 映射表 + 构建器。输入「厂商/芯片 + SN/IMEI，输出 上报/回执/下发 三个 Topic 与对应 QOS |
 | `core/command_builder.py` | 指令目录（15 条）。按协议生成中兴微单层 JSON 或展锐/ASR `cmds` 数组；协议为 `null` 的指令标记「不适用」 |
 | `core/validator.py` | 上报字段校验（43 个必检字段 + 正则/范围/枚举/JSON 数组）与回执校验（cmd/result/timeStamp） |
 | `core/mqtt_client.py` | paho 封装：连接、共享订阅、发布、消息缓冲与条件等待；paho 1.x/2.x 双兼容 |
@@ -33,7 +33,7 @@
   config/devices.yaml             ▼
   ┌────────────────────┐   ┌──────────────┐    ┌──────────────────┐
   │ vendor / chip / SN │──▶│ config_loader│───▶│ DeviceConfig   │
-  │ imei / enabled     │   │  自动推断     │    │ protocol/group/id│
+  │ imei / enabled     │   │  自动推断     │    │protocol/group/id│
   └────────────────────┘   └──────────────┘    └────────┬─────────┘
                                                         │
                 ┌───────────────────────────────────────┼─────────────────────────────┐
