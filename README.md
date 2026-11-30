@@ -26,7 +26,7 @@
 ### 1.2 数据流
 
 ```
-           ┌──────────────── config/env.yaml ────────────────┐
+           ┌──────────────── env.yaml ────────────────┐
            │  host / port / 鉴权 / client_id 前缀 / 超时      │
            └──────────────────────┬──────────────────────────┘
                                   │
@@ -81,9 +81,8 @@ MQTT自动化测试/
 ├── sniffer.py                    # 只读报文嗅探器，排查"收不到上报"
 ├── mqtt_debug.py                 # 交互式调试工具（环境/上报/下发/流量监测）
 ├── README.md
-├── config/
-│   ├── env.yaml                  # 三套环境（test / stag / prod）
-│   └── devices.yaml              # 多厂商多芯片设备清单
+├── env.yaml                  # 三套环境（test / stag / prod）
+└── devices.yaml              # 多厂商多芯片设备清单
 ├── core/
 │   ├── __init__.py
 │   ├── config_loader.py
@@ -123,9 +122,9 @@ pip install -r requirements.txt
 
 | 环境 | 地址 | 鉴权 |
 |---|---|---|
-| `test` | `test.boorgeelcloud.com:1883` | 无 |
-| `stag` | `stag.boorgeelcloud.com:1883` | 无 |
-| `prod` | `mqtt.boorgeelcloud.com:1883` | 见 `config/env.yaml`（账号密码已脱敏为占位符） |
+| `test` | `test.xxxcloud.com:65535` | 无 |
+| `stag` | `stag.xxxcloud.com:65535` | 无 |
+| `prod` | `mqtt.xxxcloud.com:65535` | 见 `config/env.yaml`（账号密码已脱敏为占位符） |
 
 `prod` 的 `dangerous: true`，会拦截高危指令。
 
