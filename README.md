@@ -1,4 +1,4 @@
-# 随身 WiFi 设备 MQTT 自动化测试项目
+# 物联网设备 MQTT 自动化测试项目
 
 基于 Python + pytest + paho-mqtt 的 MQTT 协议自动化测试框架，覆盖**上报检测、指令下发、回执校验、端到端场景**，
 配置驱动、支持多厂商 / 多芯片 / 多协议，输出 pytest HTML 报告。
