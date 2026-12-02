@@ -133,7 +133,7 @@ pip install -r requirements.txt
 ```yaml
 devices:
   - id: yunka_zte_001
-    vendor: 云卡          # 云卡/达诺/启瑞/拓昌/黑石/几米/大塔
+    vendor: 云卡          # 云卡/厂家1/厂家2/拓昌/黑石/几米/厂家3
     chip: 中兴微          # 中兴微 / ASR / 展锐 / 云卡(拓昌云卡)
     sn: "SN1234567890"
     imei: "867293051234567"
@@ -144,12 +144,12 @@ devices:
 
 | 厂商 + 芯片 | topic_group | 协议 | `#` 取 |
 |---|---|---|---|
-| 云卡 / 达诺 / 启瑞 + 中兴微 | `dl_yc` | zte | SN |
-| 拓昌 + 云卡 | `tc_yc` | zte | SN |
-| 黑石 / 几米 + ASR | `hs` | unisoc | IMEI |
-| 大塔 + ASR | `dt` | unisoc | IMEI |
-| 达诺 + ASR | `dt` | unisoc | IMEI |
-| 拓昌 + 展锐 | `tc` | unisoc | SN |
+|  厂家1/ 厂家2 + 中兴微 | `dl_yc` | zte | SN |
+| 厂家2 + 云卡 | `tc_yc` | zte | SN |
+| 厂家3 / 几米 + ASR | `hs` | unisoc | IMEI |
+| 厂家4 + ASR | `dt` | unisoc | IMEI |
+| 厂家1 + ASR | `dt` | unisoc | IMEI |
+| 厂家1 + 展锐 | `tc` | unisoc | SN |
 
 ---
 
@@ -218,7 +218,7 @@ pytest -m command -k "wifi_2g"
 
 ---
 
-## 7. 生产环境实操示范（达诺 030E / 中兴微 / SN=910260703003768）
+## 7. 生产环境实操示范（厂家1 030E / 中兴微 / SN=910260703003768）
 
 ### 步骤 1：登记设备
 
@@ -226,7 +226,7 @@ pytest -m command -k "wifi_2g"
 
 ```yaml
 - id: danuo_030e_001
-  vendor: 达诺
+  vendor: 厂家1
   chip: 中兴微          # → 自动推断 topic_group=dl_yc, protocol=zte
   sn: "910260703003768"
   enabled: true
@@ -298,7 +298,7 @@ python sniffer.py --env prod --topic "dl/yc/device/out/#" --duration 75 --quiet 
 2. **SN 是否记错** —— 用 `--save` 导出在线清单，在里面搜你的号段。
    实测 prod 上在线 SN 形如 `910260703000xxx / 910260703001xxx`。
 3. **环境是否搞错** —— `--env test` 和 `--env prod` 各扫一遍。
-4. **Topic 族是否搞错** —— 达诺有两条线：中兴微走 `dl/yc`，ASR 走 `dt/device`（用 IMEI）。
+4. **Topic 族是否搞错** —— 厂家1有两条线：中兴微走 `dl/yc`，ASR 走 `dt/device`（用 IMEI）。
 5. **共享订阅前导斜杠** —— `/hs/...`、`/tc/...` 这类族会拼成 `$share/groupN//hs/...`，
    若该族一条都收不到，把 `env.yaml` 的 `normalize_leading_slash` 改 `true`。
 6. **上报周期** —— 规范是开机上报 + 每分钟一次，实测部分设备更快；把 `report_timeout` 调到 120+。
@@ -413,7 +413,7 @@ python mqtt_debug.py send --group dl_sn --sn <SN> --cmd reboot --no-verify
 | `NEG_DELTA` | — | 本分钟增量为负（计数器不应下降） |
 | `INVALID` | 字段缺失或不是数字 | （delta 模式缺失字段不报，沿用上次值，避免计数器断档） |
 
-#### 流量统计模式 `--flow-mode`（达诺云卡方案关键）
+#### 流量统计模式 `--flow-mode`（厂家1云卡方案关键）
 
 * **`absolute`**（默认）：上报值即「当日/当月累计流量」，直接比对相邻上报。
 * **`delta`**：上报值是**每分钟增量（KB）**，由工具侧维护**累加计数器**。
@@ -421,14 +421,14 @@ python mqtt_debug.py send --group dl_sn --sn <SN> --cmd reboot --no-verify
   - 检测到设备时间**跨日 0:00 → 日计数器清零**；**跨月 1 号 0:00 → 月计数器清零**（符合规范，不报异常）。
   - 异常检测（SPIKE / RESET）作用在「累加后的有效值」上；阈值按 **KB** 解释。
   - `flow` 类字段由设备直接给绝对值，不累加。
-* **`auto`**（默认）：按 SN 从 `config/devices.yaml` 的 `flow_mode` 自动推断——达诺设备已设 `delta`。
+* **`auto`**（默认）：按 SN 从 `config/devices.yaml` 的 `flow_mode` 自动推断——厂家1设备已设 `delta`。
 
-> 这是达诺云卡方案的核心语义：设备每分钟只上报「这一分钟用了多少 KB」，
+> 这是厂家1云卡方案的核心语义：设备每分钟只上报「这一分钟用了多少 KB」，
 > 真正的日/月累计是工具算出来的。例如一分钟上报 `card1_daily_flow=1024`、
 > 下一分钟 `=1000`，计数器依次是 1024、2024，到次日 0 点归零。
 
 ```bash
-# 达诺云卡：长连接挂机监测，Ctrl+C 后出结论 + 导出 Excel
+# 厂家1云卡：长连接挂机监测，Ctrl+C 后出结论 + 导出 Excel
 # （auto 模式会按 devices.yaml 自动用 delta；也可显式 --flow-mode delta）
 python mqtt_debug.py monitor --group dl_sn --sn 910260703002024
 
@@ -465,7 +465,7 @@ absolute 模式则保持原样：只显示各字段原始值。
 
 ---
 
-## 10. test 环境实测纪要（达诺 030E / 中兴微 / SN 910260703002024）
+## 10. test 环境实测纪要（厂家1 030E / 中兴微 / SN 910260703002024）
 
 这部分是**真机实测结果**，不是纸面规范——现场调试时先看这里，能少走弯路。
 
@@ -528,12 +528,12 @@ absolute 模式则保持原样：只显示各字段原始值。
 
 **Q：收不到上报？**
 1. 确认设备在线且 SN/IMEI 与 `devices.yaml` 一致；
-2. 确认 `identity_type` 推断正确（云卡用 SN，ASR/大塔用 IMEI）；
+2. 确认 `identity_type` 推断正确（云卡用 SN，ASR/厂家3用 IMEI）；
 3. 把 `report_timeout` 调到 120（上报周期 60s）；
 4. 若 Topic 以 `/` 开头（黑石、拓昌展锐），且共享订阅异常，把 `env.yaml` 的 `normalize_leading_slash` 改 `true`。
 
 **Q：上报字段大量缺失 / 类型不是字符串？**
-实测中兴微固件（达诺 030E 系列）与协议规范有出入：
+实测中兴微固件（厂家1 030E 系列）与协议规范有出入：
 
 | 现象 | 例子 |
 |---|---|
