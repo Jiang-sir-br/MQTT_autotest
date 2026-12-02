@@ -133,8 +133,8 @@ pip install -r requirements.txt
 ```yaml
 devices:
   - id: yunka_zte_001
-    vendor: 云卡          # 云卡/厂家1/厂家2/拓昌/黑石/几米/厂家3
-    chip: 中兴微          # 中兴微 / ASR / 展锐 / 云卡(拓昌云卡)
+    vendor: 云卡          # 云卡/厂家1/厂家2/厂家4/厂家6/厂家7/厂家3
+    chip: 中兴微          # 中兴微 / ASR / 展锐 / 云卡(厂家4云卡)
     sn: "SN1234567890"
     imei: "867293051234567"
     enabled: true         # false 的设备不参与测试
@@ -146,7 +146,7 @@ devices:
 |---|---|---|---|
 |  厂家1/ 厂家2 + 中兴微 | `dl_yc` | zte | SN |
 | 厂家2 + 云卡 | `tc_yc` | zte | SN |
-| 厂家3 / 几米 + ASR | `hs` | unisoc | IMEI |
+| 厂家3 / 厂家7 + ASR | `hs` | unisoc | IMEI |
 | 厂家4 + ASR | `dt` | unisoc | IMEI |
 | 厂家1 + ASR | `dt` | unisoc | IMEI |
 | 厂家1 + 展锐 | `tc` | unisoc | SN |
@@ -167,7 +167,7 @@ pytest tests --html=reports/report.html --self-contained-html
 
 # 4) 指定环境 / 设备 / 厂商 / 协议
 pytest --env stag --device yunka_zte_001
-pytest --vendor 云卡,拓昌 --protocol zte
+pytest --vendor 云卡,厂家4 --protocol zte
 pytest --env prod -m "not e2e"            # 生产环境只跑只读类用例
 
 # 5) 只跑某一类
@@ -530,7 +530,7 @@ absolute 模式则保持原样：只显示各字段原始值。
 1. 确认设备在线且 SN/IMEI 与 `devices.yaml` 一致；
 2. 确认 `identity_type` 推断正确（云卡用 SN，ASR/厂家3用 IMEI）；
 3. 把 `report_timeout` 调到 120（上报周期 60s）；
-4. 若 Topic 以 `/` 开头（黑石、拓昌展锐），且共享订阅异常，把 `env.yaml` 的 `normalize_leading_slash` 改 `true`。
+4. 若 Topic 以 `/` 开头（厂家6、厂家4展锐），且共享订阅异常，把 `env.yaml` 的 `normalize_leading_slash` 改 `true`。
 
 **Q：上报字段大量缺失 / 类型不是字符串？**
 实测中兴微固件（厂家1 030E 系列）与协议规范有出入：
